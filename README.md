@@ -1,48 +1,41 @@
-# to2610-router
+<div align="center">
 
-A four-port 100 Mbps IPv4 router chip for the ECOS 2610 shuttle. It has no core: the hardware checks, routes and rewrites every packet, and an SPI host writes the port addresses and the route table.
+<h1>to2610-router</h1>
 
-![maturity](https://img.shields.io/badge/maturity-simulated-yellow) ![license](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0%20OR%20MulanPSL--2.0-blue)
+<a href="https://github.com/Tape-Out/xrspec"><img alt="spec" src="https://img.shields.io/badge/spec-v0.3-2E3440?style=flat-square"></a>
+<img alt="lang" src="https://img.shields.io/badge/lang-BSV-4C6A92?style=flat-square">
+<a href="LICENSE-MIT"><img alt="MIT" src="https://img.shields.io/badge/MIT-5E81AC?style=flat-square"></a>
+<a href="LICENSE-APACHE"><img alt="Apache-2.0" src="https://img.shields.io/badge/Apache--2.0-6D8CB5?style=flat-square"></a>
+<a href="LICENSE-MULAN"><img alt="MulanPSL-2.0" src="https://img.shields.io/badge/MulanPSL--2.0-8FC6D6?style=flat-square"></a>
 
-Assembled by [`xirang`](https://github.com/Tape-Out/xirang) from three blocks of the IP library, with no RTL of its own: [`erouter`](https://github.com/Tape-Out/erouter), four ports with 16 routes and three 128-byte frame buffers per port; [`spis`](https://github.com/Tape-Out/spis), an SPI slave that masters the on-chip bus; [`gpio`](https://github.com/Tape-Out/gpio), six pins.
+<sub>Four-port 100 Mbps IPv4 hardware router with static routing tables configured over SPI.</sub>
 
-It pairs with [`to2610-switch`](https://github.com/Tape-Out/to2610-switch): one switch per subnet, one switch port wired to a router port. The payload bits of the RMII ports, the SPI management port and the GPIO pins are laid out the same way on both chips.
+</div>
 
-The board wiring, the chip tests and the limits are in [`docs/流片说明.md`](docs/流片说明.md); the tape-out report is generated from that file.
+<hr>
 
-## Management
+<h3>Architecture</h3>
 
-The router is closed after reset, with empty tables. It does not send ARP requests, so the next hop of a route is a MAC address, and a directly attached host takes a /32 route of its own.
+<div align="center">
+<table>
+<tr><th align="center" valign="middle"><small>Instance</small></th><th align="center" valign="middle"><small>IP</small></th><th align="center" valign="middle"><small>Base Address</small></th></tr>
+<tr><td align="center" valign="middle"><small><code>rt0</code></small></td><td align="center" valign="middle"><small><code>erouter</code></small></td><td align="center" valign="middle"><small><code>0x10000000</code></small></td></tr>
+<tr><td align="center" valign="middle"><small><code>gpio0</code></small></td><td align="center" valign="middle"><small><code>gpio</code></small></td><td align="center" valign="middle"><small><code>0x10001000</code></small></td></tr>
+<tr><td align="center" valign="middle"><small><code>mgmt</code></small></td><td align="center" valign="middle"><small><code>spis</code></small></td><td align="center" valign="middle"><small><code>-</code></small></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h3>Usage</h3>
 
 ```console
-$ python3 sw/router.py --ftdi ftdi://ftdi:232h/1 load sw/net.toml     # ports, routes, then open
-$ python3 sw/router.py --spidev 0.0 routes                             # valid routes
-$ python3 sw/router.py --spidev 0.0 route 4 0.0.0.0/0 3 02:00:00:00:00:13
-$ python3 sw/router.py --spidev 0.0 counters                           # received, forwarded, dropped by reason
-$ python3 sw/router.py --spidev 0.0 mdio 1 2                           # read register 2 of the PHY at address 1
+$ ran lint to2610-router
+$ ran asic to2610-router --no-run
 ```
 
-`sw/spis.py` is the SPI protocol and `sw/router.py` the register map and the operations. The chip tests drive the chip through these same two files, and the joint simulation loads `sw/net.toml` itself.
+<hr>
 
-Hosts behind the router set their gateway to the address of the port they are on, and their MTU to 114.
+<h3>License</h3>
 
-## Testing and tape-out
-
-```console
-$ ran test to2610-router                  # the chip tests, then two switches and the router pinging across subnets
-$ ran run to2610-router tcp               # the same three chips between two host network stacks: ping and an HTTP download
-$ ran asic to2610-router                  # to2610_router.v, ecc at 50 MHz, report.json
-$ ran asic to2610-router --no-run         # only the Verilog file and ecc.toml
-```
-
-## License
-
-任选其一：
-
-- [MIT](LICENSE-MIT)
-- [Apache 2.0](LICENSE-APACHE)
-- [木兰宽松许可证 第2版](LICENSE-MULAN)
-
-`SPDX-License-Identifier: MIT OR Apache-2.0 OR MulanPSL-2.0`
-
-除非另行说明，你提交的贡献按上述三者同时授权，不附加其他条件。
+Licensed under [MIT](LICENSE-MIT), [Apache-2.0](LICENSE-APACHE), or [MulanPSL-2.0](LICENSE-MULAN).
