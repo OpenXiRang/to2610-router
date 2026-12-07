@@ -1,6 +1,6 @@
 name: to2610-router
 version: 0.1.0
-spec: '0.1'
+spec: '0.3'
 identity:
   slug: to2610-router
   display_name: Four-port IPv4 router chip
