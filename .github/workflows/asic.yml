@@ -13,7 +13,7 @@ on:
         default: ""
 jobs:
   asic:
-    uses: Tape-Out/.github/.github/workflows/asic.yml@main
+    uses: OpenXiRang/.github/.github/workflows/asic-flow.yml@main
     with:
       flow: ${{ inputs.flow }}
       from-run: ${{ inputs.from-run }}
